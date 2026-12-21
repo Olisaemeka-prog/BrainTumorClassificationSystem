@@ -1,0 +1,11 @@
+﻿# Configuration files containing private credentials
+appsettings.json
+appsettings.Development.json
+appsettings.Production.json
+
+# Build files
+bin/
+obj/
+
+# Visual Studio user settings
+*.csproj.user
