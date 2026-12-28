@@ -1,4 +1,4 @@
-﻿using MedicalDiagnosisApi.DTOs;
+using MedicalDiagnosisApi.DTOs;
 using MedicalDiagnosisApi.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,9 +22,17 @@ public class DiagnosticController : ControllerBase
     public async Task<IActionResult> Predict([FromForm] PredictionRequestDto request)
     {
         if (request.Image == null || request.Image.Length == 0)
-            return BadRequest("Please upload an image.");
+            return Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Invalid request",
+                detail: "Please upload an image.");
 
-        int userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!int.TryParse(userIdClaim, out var userId))
+            return Problem(
+                statusCode: StatusCodes.Status401Unauthorized,
+                title: "Unauthorized",
+                detail: "Invalid or missing user identifier claim.");
 
         var result = await _predictionService.PredictAsync(request.Image, userId);
 

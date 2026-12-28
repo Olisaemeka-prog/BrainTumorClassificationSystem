@@ -1,4 +1,4 @@
-﻿using MedicalDiagnosisApi.DTOs;
+using MedicalDiagnosisApi.DTOs;
 using MedicalDiagnosisApi.Models;
 using MedicalDiagnosisApi.Services;
 using Microsoft.AspNetCore.Identity;
@@ -32,7 +32,17 @@ public class AuthController : ControllerBase
         var result = await _userManager.CreateAsync(user, dto.Password);
 
         if (!result.Succeeded)
-            return BadRequest(result.Errors);
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(error.Code, error.Description);
+            }
+
+            return ValidationProblem(
+                title: "Registration failed",
+                detail: "One or more validation errors occurred.",
+                statusCode: StatusCodes.Status400BadRequest);
+        }
 
         return Ok("User registered successfully.");
     }
@@ -43,12 +53,18 @@ public class AuthController : ControllerBase
         var user = await _userManager.FindByEmailAsync(dto.Email);
 
         if (user == null)
-            return Unauthorized("Invalid credentials.");
+            return Problem(
+                statusCode: StatusCodes.Status401Unauthorized,
+                title: "Unauthorized",
+                detail: "Invalid credentials.");
 
         var validPassword = await _userManager.CheckPasswordAsync(user, dto.Password);
 
         if (!validPassword)
-            return Unauthorized("Invalid credentials.");
+            return Problem(
+                statusCode: StatusCodes.Status401Unauthorized,
+                title: "Unauthorized",
+                detail: "Invalid credentials.");
 
         var token = _jwtService.GenerateToken(user);
 
