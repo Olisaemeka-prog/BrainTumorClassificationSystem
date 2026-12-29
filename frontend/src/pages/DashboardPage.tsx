@@ -22,11 +22,11 @@ export function DashboardPage() {
           </span>
           <h3 className="action-card-title">Diagnosis / Upload</h3>
           <p className="action-card-text">
-            Upload brain MRI scans for automated classification (Glioma,
-            Meningioma, No Tumor, Pituitary).
+            Upload a brain MRI scan (JPEG or PNG) to run classification across
+            Glioma, Meningioma, No Tumor, and Pituitary.
           </p>
           <span className="action-card-link">
-            Open workspace <ArrowRight size={16} aria-hidden="true" />
+            Start analysis <ArrowRight size={16} aria-hidden="true" />
           </span>
         </Link>
 
@@ -60,9 +60,9 @@ export function DashboardPage() {
       </div>
 
       <div className="info-banner">
-        Authentication and protected navigation are active. MRI upload
-        validation, classification workflows, and prediction history retrieval
-        will be connected in Stage 4.
+        The MRI upload and brain tumour classification workspace is ready under{' '}
+        <Link to="/diagnosis">Diagnosis / Upload</Link>. Prediction history
+        retrieval is planned for a future stage.
       </div>
     </div>
   );
