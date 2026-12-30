@@ -1,5 +1,8 @@
 import { apiClient } from './api';
-import type { PredictionResult } from '../types/prediction';
+import type {
+  PredictionHistoryItem,
+  PredictionResult,
+} from '../types/prediction';
 
 export const ALLOWED_MRI_EXTENSIONS = ['.jpg', '.jpeg', '.png'] as const;
 export const ALLOWED_MRI_MIME_TYPES = ['image/jpeg', 'image/png'] as const;
@@ -40,6 +43,29 @@ export async function predictMriScan(file: File): Promise<PredictionResult> {
     '/api/Diagnostic/predict',
     formData,
   );
+
+  return data;
+}
+
+export async function getPredictionHistory(
+  signal?: AbortSignal,
+): Promise<PredictionHistoryItem[]> {
+  const { data } = await apiClient.get<PredictionHistoryItem[]>(
+    '/api/Diagnostic/history',
+    { signal },
+  );
+
+  return data;
+}
+
+export async function fetchPredictionImageBlob(
+  imagePath: string,
+  signal?: AbortSignal,
+): Promise<Blob> {
+  const { data } = await apiClient.get<Blob>(imagePath, {
+    responseType: 'blob',
+    signal,
+  });
 
   return data;
 }

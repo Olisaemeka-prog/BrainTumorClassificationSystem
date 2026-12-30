@@ -30,8 +30,7 @@ public class DiagnosticController : ControllerBase
                 title: "Invalid request",
                 detail: "Please upload an image.");
 
-        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (!int.TryParse(userIdClaim, out var userId))
+        if (!TryGetAuthenticatedUserId(out var userId))
             return Problem(
                 statusCode: StatusCodes.Status401Unauthorized,
                 title: "Unauthorized",
@@ -60,5 +59,53 @@ public class DiagnosticController : ControllerBase
                 title: "Prediction failed",
                 detail: "Unable to analyze the uploaded MRI image at this time. Please try again.");
         }
+    }
+
+    [HttpGet("history")]
+    public async Task<ActionResult<List<PredictionHistoryItemDto>>> GetHistory(
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetAuthenticatedUserId(out var userId))
+            return Problem(
+                statusCode: StatusCodes.Status401Unauthorized,
+                title: "Unauthorized",
+                detail: "Invalid or missing user identifier claim.");
+
+        var history = await _predictionService.GetHistoryAsync(userId, cancellationToken);
+        return Ok(history);
+    }
+
+    [HttpGet("history/{id:int}/image")]
+    public async Task<IActionResult> GetHistoryImage(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetAuthenticatedUserId(out var userId))
+            return Problem(
+                statusCode: StatusCodes.Status401Unauthorized,
+                title: "Unauthorized",
+                detail: "Invalid or missing user identifier claim.");
+
+        if (id <= 0)
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Image not found",
+                detail: "The requested scan image could not be found.");
+
+        var image = await _predictionService.GetPredictionImageAsync(id, userId, cancellationToken);
+        if (image == null)
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Image not found",
+                detail: "The requested scan image could not be found.");
+
+        Response.Headers.CacheControl = "private, no-cache";
+        return PhysicalFile(image.FullPath, image.ContentType);
+    }
+
+    private bool TryGetAuthenticatedUserId(out int userId)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        return int.TryParse(userIdClaim, out userId);
     }
 }

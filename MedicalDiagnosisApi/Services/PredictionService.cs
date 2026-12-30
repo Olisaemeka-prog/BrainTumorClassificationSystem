@@ -3,6 +3,7 @@ using System.Text.Json;
 using MedicalDiagnosisApi.Data;
 using MedicalDiagnosisApi.DTOs;
 using MedicalDiagnosisApi.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace MedicalDiagnosisApi.Services;
 
@@ -24,6 +25,8 @@ public sealed class PredictionProcessingException : Exception
     {
     }
 }
+
+public sealed record PredictionImageFile(string FullPath, string ContentType);
 
 public class PredictionService
 {
@@ -69,8 +72,7 @@ public class PredictionService
         var validatedExtension = await ValidateImageAsync(image, cancellationToken);
 
         // Save uploaded image using a safe, server-generated filename
-        var uploadsFolder = Path.GetFullPath(
-            Path.Combine(_environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot"), "uploads"));
+        var uploadsFolder = GetUploadsFolder();
         Directory.CreateDirectory(uploadsFolder);
 
         var fileName = $"{Guid.NewGuid():N}{validatedExtension}";
@@ -140,6 +142,107 @@ public class PredictionService
             _logger.LogError(ex, "Unexpected failure during MRI prediction for user {UserId}.", userId);
             throw new PredictionProcessingException("Unable to process the MRI image at this time.", ex);
         }
+    }
+
+    public async Task<List<PredictionHistoryItemDto>> GetHistoryAsync(
+        int userId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.PredictionLogs
+            .AsNoTracking()
+            .Where(log => log.UserId == userId)
+            .OrderByDescending(log => log.PredictionDate)
+            .ThenByDescending(log => log.Id)
+            .Select(log => new PredictionHistoryItemDto
+            {
+                Id = log.Id,
+                PredictedClass = log.PredictedClass,
+                Confidence = log.ConfidenceScore,
+                ImagePath = $"/api/Diagnostic/history/{log.Id}/image",
+                PredictionDate = log.PredictionDate
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<PredictionImageFile?> GetPredictionImageAsync(
+        int predictionId,
+        int userId,
+        CancellationToken cancellationToken = default)
+    {
+        var storedImagePath = await _context.PredictionLogs
+            .AsNoTracking()
+            .Where(log => log.Id == predictionId && log.UserId == userId)
+            .Select(log => log.ImagePath)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (string.IsNullOrWhiteSpace(storedImagePath))
+        {
+            return null;
+        }
+
+        return ResolveImageFile(storedImagePath);
+    }
+
+    private string GetUploadsFolder()
+    {
+        return Path.GetFullPath(
+            Path.Combine(_environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot"), "uploads"));
+    }
+
+    private PredictionImageFile? ResolveImageFile(string storedImagePath)
+    {
+        if (storedImagePath.Contains('\0'))
+        {
+            return null;
+        }
+
+        var normalized = storedImagePath.Replace('\\', '/').Trim();
+        if (normalized.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
+        {
+            normalized = normalized["/uploads/".Length..];
+        }
+        else if (normalized.StartsWith("uploads/", StringComparison.OrdinalIgnoreCase))
+        {
+            normalized = normalized["uploads/".Length..];
+        }
+
+        if (string.IsNullOrWhiteSpace(normalized) ||
+            normalized.Contains('/') ||
+            normalized is "." or "..")
+        {
+            return null;
+        }
+
+        var uploadsFolder = GetUploadsFolder();
+        var uploadsPrefix = uploadsFolder.EndsWith(Path.DirectorySeparatorChar)
+            ? uploadsFolder
+            : uploadsFolder + Path.DirectorySeparatorChar;
+
+        var fullPath = Path.GetFullPath(Path.Combine(uploadsFolder, normalized));
+        if (!fullPath.StartsWith(uploadsPrefix, StringComparison.Ordinal))
+        {
+            _logger.LogWarning("Rejected attempt to resolve image path outside uploads directory.");
+            return null;
+        }
+
+        if (!File.Exists(fullPath))
+        {
+            return null;
+        }
+
+        var contentType = Path.GetExtension(fullPath).ToLowerInvariant() switch
+        {
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            _ => null
+        };
+
+        if (contentType == null)
+        {
+            return null;
+        }
+
+        return new PredictionImageFile(fullPath, contentType);
     }
 
     private async Task<string> ValidateImageAsync(IFormFile image, CancellationToken cancellationToken)
