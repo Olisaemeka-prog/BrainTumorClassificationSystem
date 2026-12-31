@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Uploaded medical images
+MedicalDiagnosisApi/wwwroot/uploads/*
+!MedicalDiagnosisApi/wwwroot/uploads/.gitkeep

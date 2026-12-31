@@ -99,7 +99,7 @@ public class DiagnosticController : ControllerBase
                 title: "Image not found",
                 detail: "The requested scan image could not be found.");
 
-        Response.Headers.CacheControl = "private, no-cache";
+        Response.Headers.CacheControl = "private, no-store";
         return PhysicalFile(image.FullPath, image.ContentType);
     }
 
