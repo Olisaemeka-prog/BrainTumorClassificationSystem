@@ -225,7 +225,7 @@ export function RegisterPage() {
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 className={`form-input ${fieldErrors.password ? 'form-input-error' : ''}`}
-                placeholder="6+ chars, A-Z, a-z, 0-9, and symbol"
+                placeholder="Create a strong password"
                 value={password}
                 onChange={(event) => {
                   setPassword(event.target.value);
