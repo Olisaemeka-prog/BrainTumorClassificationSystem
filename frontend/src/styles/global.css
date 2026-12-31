@@ -374,6 +374,8 @@ select {
   object-fit: cover;
   mix-blend-mode: lighten;
   display: block;
+  transform: scale(1.12);
+  transform-origin: center center;
 }
 
 .brain-loop-contain .brain-loop-video {
