@@ -1,5 +1,6 @@
 import { AlertTriangle, Calendar, FileImage, RefreshCw } from 'lucide-react';
 import type { PredictionResult, SelectedScanFile } from '../types/prediction';
+import { formatDateTime, getClassVariant, isNoTumorClass } from '../utils/format';
 import { ProbabilityChart } from './ProbabilityChart';
 
 interface DiagnosticResultCardProps {
@@ -14,17 +15,6 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function formatTimestamp(isoString: string): string {
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) {
-    return isoString;
-  }
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date);
-}
-
 const DISCLAIMER_TEXT =
   'Research and educational use only. This system is an experimental AI classification tool and is not a substitute for professional medical evaluation or clinical diagnosis.';
 
@@ -33,7 +23,8 @@ export function DiagnosticResultCard({
   scanFile,
   onReset,
 }: DiagnosticResultCardProps) {
-  const isNoTumor = result.prediction.toLowerCase() === 'no tumor';
+  const isNoTumor = isNoTumorClass(result.prediction);
+  const classVariant = getClassVariant(result.prediction);
   const hasProbabilities =
     Array.isArray(result.probabilities) && result.probabilities.length > 0;
 
@@ -42,11 +33,9 @@ export function DiagnosticResultCard({
       <div className="result-header">
         <div>
           <div className="result-eyebrow">Classification result</div>
-          <h3 className="result-class">{result.prediction}</h3>
+          <h3 className="result-class heading-silver">{result.prediction}</h3>
         </div>
-        <span
-          className={`result-status-pill ${isNoTumor ? 'result-status-neutral' : 'result-status-flagged'}`}
-        >
+        <span className={`class-badge class-badge-${classVariant}`}>
           {isNoTumor ? 'No tumour detected' : 'Potential tumour class'}
         </span>
       </div>
@@ -79,13 +68,13 @@ export function DiagnosticResultCard({
                 <Calendar size={14} aria-hidden="true" />
                 <span>Analyzed at</span>
               </dt>
-              <dd>{formatTimestamp(result.predictionDate)}</dd>
+              <dd>{formatDateTime(result.predictionDate)}</dd>
             </div>
           </dl>
         </div>
 
         <div className="result-details-panel">
-          <div className="confidence-box">
+          <div className={`confidence-box confidence-box-${classVariant}`}>
             <span className="confidence-label">Model confidence score</span>
             <span className="confidence-value">
               {result.confidence.toFixed(2)}%

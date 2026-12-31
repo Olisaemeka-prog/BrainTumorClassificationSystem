@@ -7,6 +7,7 @@ import {
   Trash2,
   UploadCloud,
 } from 'lucide-react';
+import { BrainLoopVideo } from '../components/BrainLoopVideo';
 import { DiagnosticResultCard } from '../components/DiagnosticResultCard';
 import { ErrorBanner } from '../components/ErrorBanner';
 import {
@@ -202,7 +203,43 @@ export function DiagnosisPage() {
             </div>
           )}
 
-          {!selectedScan ? (
+          {isSubmitting && selectedScan ? (
+            <div
+              className="inference-viewport"
+              role="status"
+              aria-live="polite"
+            >
+              <div className="inference-video-frame">
+                <BrainLoopVideo
+                  fit="cover"
+                  label="3D brain visualization during MRI analysis"
+                />
+                <div className="inference-video-vignette" aria-hidden="true" />
+              </div>
+
+              <div className="inference-copy">
+                <span className="inference-eyebrow">
+                  <span className="spinner" aria-hidden="true" />
+                  <span>Neural inference running</span>
+                </span>
+                <h3 className="inference-title heading-silver">
+                  Analyzing MRI Scan...
+                </h3>
+                <p className="inference-description">
+                  Processing your uploaded scan across Glioma, Meningioma, No
+                  Tumor, and Pituitary classes. Please keep this console open
+                  until classification finishes.
+                </p>
+                <div className="inference-meta">
+                  <FileImage size={15} aria-hidden="true" />
+                  <span>
+                    {selectedScan.name} &bull;{' '}
+                    {formatFileSize(selectedScan.size)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : !selectedScan ? (
             <div
               className={`dropzone ${isDragging ? 'dropzone-active' : ''} ${validationError ? 'dropzone-error' : ''}`}
               role="button"
@@ -264,17 +301,8 @@ export function DiagnosisPage() {
                     onClick={handleAnalyze}
                     disabled={isSubmitting}
                   >
-                    {isSubmitting ? (
-                      <>
-                        <span className="spinner" aria-hidden="true" />
-                        <span>Analyzing MRI scan...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles size={16} aria-hidden="true" />
-                        <span>Analyze MRI scan</span>
-                      </>
-                    )}
+                    <Sparkles size={16} aria-hidden="true" />
+                    <span>Analyze MRI scan</span>
                   </button>
 
                   <button
@@ -297,13 +325,6 @@ export function DiagnosisPage() {
                     <span>Remove</span>
                   </button>
                 </div>
-
-                {isSubmitting && (
-                  <div className="analyzing-status" role="status" aria-live="polite">
-                    Uploading scan and running model inference. Please keep this
-                    page open...
-                  </div>
-                )}
               </div>
             </div>
           )}

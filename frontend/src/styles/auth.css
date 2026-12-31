@@ -1,31 +1,160 @@
 .auth-page {
   min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(380px, 500px);
+  background-color: var(--color-bg);
+}
+
+/* Split-screen holographic hero panel */
+.auth-hero {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.5rem;
+  overflow: hidden;
+  background-color: var(--color-bg);
+  border-right: 1px solid var(--color-border);
+}
+
+.auth-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.auth-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+      180deg,
+      rgba(14, 14, 14, 0.72) 0%,
+      rgba(14, 14, 14, 0.22) 42%,
+      rgba(14, 14, 14, 0.88) 100%
+    ),
+    radial-gradient(
+      circle at 20% 20%,
+      rgba(58, 94, 168, 0.22),
+      transparent 55%
+    );
+  pointer-events: none;
+}
+
+.auth-hero-top,
+.auth-hero-bottom {
+  position: relative;
+  z-index: 2;
+}
+
+.auth-hero-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.auth-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background-color: rgba(20, 30, 52, 0.72);
+  border: 1px solid var(--color-border-strong);
+  backdrop-filter: blur(12px);
+  color: var(--color-primary-light);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.auth-hero-title {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2rem, 3.2vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.auth-hero-text {
+  margin: 0;
+  max-width: 480px;
+  font-size: 0.96rem;
+  color: var(--color-text-secondary);
+}
+
+.auth-class-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.5rem;
+}
+
+.auth-class-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background-color: rgba(14, 18, 30, 0.76);
+  border: 1px solid rgba(96, 138, 220, 0.22);
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+}
+
+.auth-class-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.auth-class-dot-no-tumor {
+  background-color: var(--class-no-tumor);
+}
+
+.auth-class-dot-glioma {
+  background-color: var(--class-glioma);
+}
+
+.auth-class-dot-meningioma {
+  background-color: var(--class-meningioma);
+}
+
+.auth-class-dot-pituitary {
+  background-color: var(--class-pituitary);
+}
+
+/* Form panel */
+.auth-panel {
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1.25rem;
+  padding: 2.25rem 2rem;
   background: radial-gradient(
       circle at top right,
-      rgba(15, 118, 110, 0.08),
-      transparent 42%
-    ),
-    radial-gradient(
-      circle at bottom left,
-      rgba(15, 23, 42, 0.05),
-      transparent 40%
+      rgba(58, 94, 168, 0.14),
+      transparent 48%
     ),
     var(--color-bg);
 }
 
 .auth-card {
   width: 100%;
-  max-width: 440px;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  max-width: 430px;
+  background-color: var(--color-glass);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
-  padding: 2.25rem 2rem;
+  padding: 2.15rem 1.95rem;
   box-shadow: var(--shadow-md);
+  backdrop-filter: blur(20px);
+  animation: consoleFadeIn 0.45s var(--ease-clinical);
 }
 
 .auth-brand {
@@ -39,15 +168,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-md);
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
-  border: 1px solid rgba(15, 118, 110, 0.18);
+  color: var(--color-primary-light);
+  border: 1px solid var(--color-border-strong);
 }
 
 .auth-brand-title {
+  font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--color-text);
@@ -55,20 +185,19 @@
 }
 
 .auth-brand-subtitle {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--color-text-muted);
 }
 
 .auth-header {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.4rem;
 }
 
 .auth-title {
   margin: 0 0 0.35rem;
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--color-text);
 }
 
 .auth-subtitle {
@@ -80,7 +209,7 @@
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1.05rem;
   margin-top: 1.1rem;
 }
 
@@ -107,11 +236,13 @@
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
+  transition: color 0.16s var(--ease-clinical),
+    background-color 0.16s var(--ease-clinical);
 }
 
 .password-toggle:hover {
   color: var(--color-text);
-  background-color: var(--color-surface-muted);
+  background-color: rgba(96, 138, 220, 0.14);
 }
 
 .password-toggle:focus-visible {
@@ -120,8 +251,8 @@
 }
 
 .auth-footer {
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
+  margin-top: 1.4rem;
+  padding-top: 1.15rem;
   border-top: 1px solid var(--color-border);
   text-align: center;
   font-size: 0.875rem;
@@ -133,15 +264,42 @@
 }
 
 .auth-disclaimer {
-  margin-top: 1.25rem;
-  max-width: 440px;
+  margin: 1.25rem 0 0;
+  max-width: 430px;
   text-align: center;
   font-size: 0.75rem;
   color: var(--color-text-muted);
 }
 
+@media (max-width: 960px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-hero {
+    min-height: 270px;
+    padding: 1.75rem 1.5rem;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .auth-panel {
+    min-height: auto;
+    padding: 1.75rem 1.25rem 2.25rem;
+  }
+}
+
 @media (max-width: 480px) {
+  .auth-hero {
+    min-height: 220px;
+    padding: 1.35rem 1.15rem;
+  }
+
+  .auth-class-strip {
+    margin-top: 1rem;
+  }
+
   .auth-card {
-    padding: 1.75rem 1.25rem;
+    padding: 1.65rem 1.25rem;
   }
 }

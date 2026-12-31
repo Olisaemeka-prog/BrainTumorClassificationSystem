@@ -18,7 +18,7 @@ import {
   type PredictionHistoryItem,
 } from '../types/prediction';
 import { parseApiError } from '../utils/error';
-import { formatDateTime, isNoTumorClass } from '../utils/format';
+import { formatDateTime, getClassVariant } from '../utils/format';
 import '../styles/history.css';
 
 const DISCLAIMER_TEXT =
@@ -194,11 +194,19 @@ export function HistoryPage() {
               >
                 {(['All', ...PREDICTION_CLASSES] as const).map((label) => {
                   const isActive = selectedClass === label;
+                  const chipVariant =
+                    label === 'All' ? null : getClassVariant(label);
+                  const activeClass = isActive
+                    ? chipVariant
+                      ? `filter-chip-active filter-chip-active-${chipVariant}`
+                      : 'filter-chip-active'
+                    : '';
+
                   return (
                     <button
                       key={label}
                       type="button"
-                      className={`filter-chip ${isActive ? 'filter-chip-active' : ''}`}
+                      className={`filter-chip ${activeClass}`.trim()}
                       aria-pressed={isActive}
                       onClick={() => setSelectedClass(label)}
                     >
@@ -248,7 +256,7 @@ export function HistoryPage() {
           ) : (
             <div className="history-grid">
               {filteredItems.map((item) => {
-                const isNoTumor = isNoTumorClass(item.predictedClass);
+                const variant = getClassVariant(item.predictedClass);
                 const clampedConfidence = Math.max(
                   0,
                   Math.min(100, item.confidence),
@@ -265,9 +273,7 @@ export function HistoryPage() {
 
                     <div className="history-card-body">
                       <div className="history-card-top">
-                        <span
-                          className={`class-badge ${isNoTumor ? 'class-badge-neutral' : 'class-badge-flagged'}`}
-                        >
+                        <span className={`class-badge class-badge-${variant}`}>
                           {item.predictedClass}
                         </span>
                         <span className="history-card-id">Scan #{item.id}</span>
@@ -291,7 +297,7 @@ export function HistoryPage() {
                           aria-valuemax={100}
                         >
                           <div
-                            className={`history-confidence-fill ${isNoTumor ? 'history-confidence-fill-neutral' : ''}`}
+                            className={`history-confidence-fill history-confidence-fill-${variant}`}
                             style={{ width: `${clampedConfidence}%` }}
                           />
                         </div>

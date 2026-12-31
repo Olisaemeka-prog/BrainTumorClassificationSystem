@@ -1,40 +1,71 @@
 :root {
-  --color-bg: #f4f7fa;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f8fafc;
-  --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
+  /* Obsidian Radiology Console Surfaces */
+  --color-bg: #0e0e0e;
+  --color-surface: #141824;
+  --color-surface-elevated: #1a2030;
+  --color-surface-muted: rgba(20, 26, 40, 0.78);
+  --color-glass: rgba(20, 30, 52, 0.62);
+  --color-glass-hover: rgba(26, 38, 66, 0.74);
 
-  --color-text: #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-muted: #64748b;
+  /* Borders & Steel-Blue Accent */
+  --color-border: rgba(96, 138, 220, 0.2);
+  --color-border-strong: rgba(96, 138, 220, 0.38);
+  --color-primary: #3a5ea8;
+  --color-primary-hover: #4a72c4;
+  --color-primary-light: #7ea6f6;
+  --color-primary-soft: rgba(58, 94, 168, 0.2);
+  --color-primary-ring: rgba(96, 138, 220, 0.34);
 
-  --color-primary: #0f766e;
-  --color-primary-hover: #0d5f59;
-  --color-primary-soft: #f0fdfa;
-  --color-primary-ring: rgba(15, 118, 110, 0.2);
+  /* Typography */
+  --font-display: 'Golos Text', sans-serif;
+  --font-body: 'Reddit Sans', system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  --color-text: #f3f6fc;
+  --color-text-secondary: #a6b4ce;
+  --color-text-muted: #7888a6;
+  --gradient-silver: linear-gradient(180deg, #fbfdff 0%, #98a6c4 100%);
 
-  --color-danger: #b91c1c;
-  --color-danger-bg: #fef2f2;
-  --color-danger-border: #fecaca;
+  /* Semantic Medical Class Tokens */
+  --class-no-tumor: #10b981;
+  --class-no-tumor-soft: rgba(16, 185, 129, 0.14);
+  --class-no-tumor-border: rgba(16, 185, 129, 0.36);
 
-  --color-success: #15803d;
-  --color-success-bg: #f0fdf4;
-  --color-success-border: #bbf7d0;
+  --class-glioma: #f43f5e;
+  --class-glioma-soft: rgba(244, 63, 94, 0.14);
+  --class-glioma-border: rgba(244, 63, 94, 0.36);
 
-  --color-warning: #b45309;
-  --color-warning-bg: #fffbeb;
-  --color-warning-border: #fde68a;
+  --class-meningioma: #38bdf8;
+  --class-meningioma-soft: rgba(56, 189, 248, 0.14);
+  --class-meningioma-border: rgba(56, 189, 248, 0.36);
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08),
-    0 4px 10px -4px rgba(15, 23, 42, 0.05);
+  --class-pituitary: #f59e0b;
+  --class-pituitary-soft: rgba(245, 158, 11, 0.14);
+  --class-pituitary-border: rgba(245, 158, 11, 0.36);
 
-  --sidebar-width: 264px;
-  --topbar-height: 64px;
+  /* Feedback States */
+  --color-danger: #fb7185;
+  --color-danger-bg: rgba(244, 63, 94, 0.12);
+  --color-danger-border: rgba(244, 63, 94, 0.36);
+
+  --color-success: #34d399;
+  --color-success-bg: rgba(16, 185, 129, 0.12);
+  --color-success-border: rgba(16, 185, 129, 0.36);
+
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(245, 158, 11, 0.11);
+  --color-warning-border: rgba(245, 158, 11, 0.32);
+
+  /* Radii, Shadows & Motion */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 18px 42px -12px rgba(0, 0, 0, 0.58),
+    0 4px 16px -4px rgba(10, 18, 36, 0.45);
+  --ease-clinical: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --sidebar-width: 268px;
+  --topbar-height: 66px;
 }
 
 *,
@@ -51,27 +82,58 @@ body,
 }
 
 body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    sans-serif;
-  line-height: 1.5;
+  font-family: var(--font-body);
+  line-height: 1.55;
   color: var(--color-text);
   background-color: var(--color-bg);
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+}
+
+.heading-silver {
+  background: var(--gradient-silver);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--color-primary-light);
   text-decoration: none;
+  transition: color 0.18s var(--ease-clinical);
 }
 
 a:hover {
+  color: #a9c4ff;
   text-decoration: underline;
 }
 
 button,
-input {
+input,
+select {
   font-family: inherit;
   font-size: inherit;
+}
+
+/* Entrance transition */
+@keyframes consoleFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Shared Buttons */
@@ -83,11 +145,13 @@ input {
   padding: 0.65rem 1.15rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
-  font-size: 0.9375rem;
+  font-family: var(--font-body);
+  font-size: 0.9125rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease,
-    color 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.2s var(--ease-clinical),
+    border-color 0.2s var(--ease-clinical), color 0.2s var(--ease-clinical),
+    box-shadow 0.2s var(--ease-clinical), transform 0.2s var(--ease-clinical);
 }
 
 .btn:focus-visible {
@@ -96,27 +160,33 @@ input {
 }
 
 .btn:disabled {
-  opacity: 0.65;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
 .btn-primary {
   background-color: var(--color-primary);
-  color: #ffffff;
+  border-color: rgba(126, 166, 246, 0.32);
+  color: #f8faff;
+  box-shadow: 0 6px 20px -8px rgba(58, 94, 168, 0.7);
 }
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--color-primary-hover);
+  border-color: rgba(154, 187, 255, 0.5);
+  transform: translateY(-1px);
 }
 
 .btn-secondary {
-  background-color: var(--color-surface);
+  background-color: rgba(20, 30, 52, 0.72);
   color: var(--color-text);
   border-color: var(--color-border-strong);
+  backdrop-filter: blur(12px);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: var(--color-surface-muted);
+  background-color: rgba(30, 44, 74, 0.85);
+  border-color: rgba(126, 166, 246, 0.55);
 }
 
 .btn-danger-outline {
@@ -127,6 +197,7 @@ input {
 
 .btn-danger-outline:hover:not(:disabled) {
   background-color: var(--color-danger-bg);
+  border-color: rgba(251, 113, 133, 0.6);
 }
 
 .btn-full {
@@ -137,38 +208,51 @@ input {
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.4rem;
 }
 
 .form-label {
-  font-size: 0.875rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--color-text-secondary);
+  letter-spacing: 0.01em;
 }
 
 .form-input {
   width: 100%;
-  padding: 0.65rem 0.8rem;
+  padding: 0.68rem 0.85rem;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  background-color: var(--color-surface);
+  background-color: rgba(12, 16, 26, 0.85);
   color: var(--color-text);
   font-size: 0.9375rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.18s var(--ease-clinical),
+    box-shadow 0.18s var(--ease-clinical),
+    background-color 0.18s var(--ease-clinical);
+}
+
+.form-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.form-input:hover:not(:disabled) {
+  border-color: rgba(126, 166, 246, 0.52);
 }
 
 .form-input:focus {
   outline: none;
-  border-color: var(--color-primary);
+  background-color: rgba(14, 20, 34, 0.95);
+  border-color: var(--color-primary-light);
   box-shadow: 0 0 0 3px var(--color-primary-ring);
 }
 
 .form-input-error {
-  border-color: var(--color-danger);
+  border-color: var(--color-danger-border);
 }
 
 .form-input-error:focus {
-  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.15);
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.22);
 }
 
 .field-error {
@@ -180,16 +264,17 @@ input {
 .alert {
   display: flex;
   align-items: flex-start;
-  gap: 0.65rem;
-  padding: 0.75rem 0.9rem;
+  gap: 0.7rem;
+  padding: 0.8rem 0.95rem;
   border-radius: var(--radius-sm);
   font-size: 0.875rem;
   border: 1px solid transparent;
+  backdrop-filter: blur(12px);
 }
 
 .alert-icon {
   flex-shrink: 0;
-  margin-top: 0.1rem;
+  margin-top: 0.12rem;
 }
 
 .alert-content {
@@ -219,6 +304,132 @@ input {
   color: var(--color-success);
 }
 
+/* Semantic Class Badges (shared across Dashboard, Diagnosis, History) */
+.class-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+.class-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.class-badge-no-tumor {
+  background-color: var(--class-no-tumor-soft);
+  color: #34d399;
+  border: 1px solid var(--class-no-tumor-border);
+}
+
+.class-badge-glioma {
+  background-color: var(--class-glioma-soft);
+  color: #fb7185;
+  border: 1px solid var(--class-glioma-border);
+}
+
+.class-badge-meningioma {
+  background-color: var(--class-meningioma-soft);
+  color: #7dd3fc;
+  border: 1px solid var(--class-meningioma-border);
+}
+
+.class-badge-pituitary {
+  background-color: var(--class-pituitary-soft);
+  color: #fbbf24;
+  border: 1px solid var(--class-pituitary-border);
+}
+
+.class-badge-default {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-light);
+  border: 1px solid var(--color-border-strong);
+}
+
+/* Holographic 3D Brain Video Container */
+.brain-loop-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--color-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brain-loop-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: lighten;
+  display: block;
+}
+
+.brain-loop-contain .brain-loop-video {
+  object-fit: contain;
+}
+
+.brain-loop-fallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+      circle at center,
+      rgba(58, 94, 168, 0.28) 0%,
+      rgba(20, 30, 52, 0.16) 42%,
+      var(--color-bg) 74%
+    ),
+    var(--color-bg);
+}
+
+.brain-loop-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(96, 138, 220, 0.24);
+  pointer-events: none;
+}
+
+.brain-loop-ring-outer {
+  width: 240px;
+  height: 240px;
+}
+
+.brain-loop-ring-inner {
+  width: 164px;
+  height: 164px;
+  border-color: rgba(126, 166, 246, 0.36);
+  border-style: dashed;
+}
+
+.brain-loop-emblem {
+  position: relative;
+  z-index: 1;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary-light);
+  background: rgba(20, 30, 52, 0.72);
+  border: 1px solid rgba(96, 138, 220, 0.42);
+  box-shadow: 0 0 42px rgba(58, 94, 168, 0.35);
+}
+
 /* Spinner & Boot Loading */
 .spinner {
   width: 1rem;
@@ -226,14 +437,14 @@ input {
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  animation: spin 0.75s linear infinite;
 }
 
 .spinner-lg {
-  width: 2rem;
-  height: 2rem;
-  border-width: 3px;
-  color: var(--color-primary);
+  width: 2.15rem;
+  height: 2.15rem;
+  border-width: 2.5px;
+  color: var(--color-primary-light);
 }
 
 @keyframes spin {
@@ -248,8 +459,14 @@ input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.85rem;
+  gap: 0.9rem;
   color: var(--color-text-secondary);
+  background: radial-gradient(
+      circle at top center,
+      rgba(58, 94, 168, 0.14),
+      transparent 48%
+    ),
+    var(--color-bg);
   font-size: 0.9375rem;
 }
 
@@ -263,4 +480,14 @@ input {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -6,6 +6,13 @@ import { useAuth } from '../hooks/useAuth';
 import type { ApiError } from '../types/auth';
 import { parseApiError } from '../utils/error';
 
+function getInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'U';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export function ProfilePage() {
   const { user, refreshUser, logout } = useAuth();
   const navigate = useNavigate();
@@ -42,36 +49,44 @@ export function ProfilePage() {
         </p>
       </header>
 
-      <section className="card">
+      <section className="card profile-card">
         {apiError && (
-          <div style={{ marginBottom: '1rem' }}>
-            <ErrorBanner
-              variant="error"
-              title={apiError.title}
-              message={apiError.message}
-              fieldErrors={apiError.fieldErrors}
-            />
-          </div>
+          <ErrorBanner
+            variant="error"
+            title={apiError.title}
+            message={apiError.message}
+            fieldErrors={apiError.fieldErrors}
+          />
         )}
 
         {statusMessage && !apiError && (
-          <div style={{ marginBottom: '1rem' }}>
-            <ErrorBanner variant="success" message={statusMessage} />
-          </div>
+          <ErrorBanner variant="success" message={statusMessage} />
         )}
 
-        <div className="profile-grid">
+        <div className="profile-hero-row">
+          <span className="profile-avatar-lg" aria-hidden="true">
+            {getInitials(user?.fullName ?? user?.email ?? 'User')}
+          </span>
           <div>
+            <h3 className="profile-identity-name">
+              {user?.fullName ?? 'Authenticated User'}
+            </h3>
+            <p className="profile-identity-email">{user?.email ?? '—'}</p>
+          </div>
+        </div>
+
+        <div className="profile-grid">
+          <div className="profile-field-tile">
             <div className="profile-field-label">Full name</div>
             <div className="profile-field-value">{user?.fullName ?? '—'}</div>
           </div>
 
-          <div>
+          <div className="profile-field-tile">
             <div className="profile-field-label">Email address</div>
             <div className="profile-field-value">{user?.email ?? '—'}</div>
           </div>
 
-          <div>
+          <div className="profile-field-tile">
             <div className="profile-field-label">Account ID</div>
             <div className="profile-field-value">
               {user ? `#${user.id}` : '—'}

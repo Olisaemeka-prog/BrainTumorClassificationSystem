@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Brain, Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { BrainLoopVideo } from '../components/BrainLoopVideo';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { useAuth } from '../hooks/useAuth';
 import type { ApiError } from '../types/auth';
@@ -95,25 +96,64 @@ export function RegisterPage() {
 
   return (
     <main className="auth-page">
-      <div className="auth-card">
-        <div className="auth-brand">
-          <div className="auth-brand-icon" aria-hidden="true">
-            <Brain size={24} />
-          </div>
-          <div>
-            <div className="auth-brand-title">BrainScan AI</div>
-            <div className="auth-brand-subtitle">
-              Brain Tumor Classification System
+      <section className="auth-hero" aria-label="Neural MRI Diagnostics">
+        <div className="auth-hero-media">
+          <BrainLoopVideo label="Rotating 3D brain neural MRI visualization" />
+        </div>
+        <div className="auth-hero-overlay" aria-hidden="true" />
+
+        <div className="auth-hero-top">
+          <div className="auth-hero-brand">
+            <div className="auth-brand-icon" aria-hidden="true">
+              <Brain size={22} />
+            </div>
+            <div>
+              <div className="auth-brand-title">BrainScan AI</div>
+              <div className="auth-brand-subtitle">
+                Obsidian Radiology Console
+              </div>
             </div>
           </div>
         </div>
 
-        <header className="auth-header">
-          <h1 className="auth-title">Create account</h1>
-          <p className="auth-subtitle">
-            Register to access the brain MRI classification workspace.
+        <div className="auth-hero-bottom">
+          <span className="auth-hero-badge">Neural MRI Diagnostics</span>
+          <h2 className="auth-hero-title heading-silver">
+            Precision brain MRI review for research workflows
+          </h2>
+          <p className="auth-hero-text">
+            Create an authenticated workspace to upload MRI scans, inspect class
+            probabilities, and review historical predictions securely.
           </p>
-        </header>
+          <div className="auth-class-strip" aria-label="Supported model classes">
+            <span className="auth-class-pill">
+              <span className="auth-class-dot auth-class-dot-no-tumor" aria-hidden="true" />
+              No Tumor
+            </span>
+            <span className="auth-class-pill">
+              <span className="auth-class-dot auth-class-dot-glioma" aria-hidden="true" />
+              Glioma
+            </span>
+            <span className="auth-class-pill">
+              <span className="auth-class-dot auth-class-dot-meningioma" aria-hidden="true" />
+              Meningioma
+            </span>
+            <span className="auth-class-pill">
+              <span className="auth-class-dot auth-class-dot-pituitary" aria-hidden="true" />
+              Pituitary
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <div className="auth-panel">
+        <div className="auth-card">
+          <header className="auth-header">
+            <h1 className="auth-title heading-silver">Create account</h1>
+            <p className="auth-subtitle">
+              Register to access the brain MRI classification workspace.
+            </p>
+          </header>
 
         {apiError && (
           <ErrorBanner
@@ -257,14 +297,15 @@ export function RegisterPage() {
           </button>
         </form>
 
-        <footer className="auth-footer">
-          Already have an account? <Link to="/login">Sign in</Link>
-        </footer>
-      </div>
+          <footer className="auth-footer">
+            Already have an account? <Link to="/login">Sign in</Link>
+          </footer>
+        </div>
 
-      <p className="auth-disclaimer">
-        For educational and research use only. Not a certified medical device.
-      </p>
+        <p className="auth-disclaimer">
+          For educational and research use only. Not a certified medical device.
+        </p>
+      </div>
     </main>
   );
 }

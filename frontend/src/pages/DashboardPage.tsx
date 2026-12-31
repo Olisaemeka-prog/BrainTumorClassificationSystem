@@ -19,7 +19,7 @@ import {
   type PredictionHistoryItem,
 } from '../types/prediction';
 import { parseApiError } from '../utils/error';
-import { formatDateTime, isNoTumorClass } from '../utils/format';
+import { formatDateTime, getClassVariant } from '../utils/format';
 import '../styles/history.css';
 
 const RECENT_ACTIVITY_LIMIT = 5;
@@ -199,7 +199,7 @@ export function DashboardPage() {
 
             <div className="card stat-card">
               <span className="stat-label">Last scan activity</span>
-              <span className="stat-value" style={{ fontSize: '1.15rem' }}>
+              <span className="stat-value stat-value-date">
                 {mostRecent ? formatDateTime(mostRecent.predictionDate) : '—'}
               </span>
               <span className="stat-subtext">
@@ -226,7 +226,7 @@ export function DashboardPage() {
               ) : (
                 <div className="recent-activity-list">
                   {recentScans.map((item) => {
-                    const isNoTumor = isNoTumorClass(item.predictedClass);
+                    const variant = getClassVariant(item.predictedClass);
                     return (
                       <div key={item.id} className="recent-activity-item">
                         <div className="recent-activity-thumb">
@@ -237,9 +237,7 @@ export function DashboardPage() {
                         </div>
                         <div className="recent-activity-content">
                           <div className="recent-activity-top">
-                            <span
-                              className={`class-badge ${isNoTumor ? 'class-badge-neutral' : 'class-badge-flagged'}`}
-                            >
+                            <span className={`class-badge class-badge-${variant}`}>
                               {item.predictedClass}
                             </span>
                             <span className="recent-activity-confidence">
@@ -265,18 +263,24 @@ export function DashboardPage() {
 
               <div className="breakdown-list">
                 {classBreakdown.map((entry) => {
-                  const isNoTumor = isNoTumorClass(entry.label);
+                  const variant = getClassVariant(entry.label);
                   return (
                     <div key={entry.label} className="breakdown-row">
                       <div className="breakdown-row-header">
-                        <span className="breakdown-label">{entry.label}</span>
+                        <span className="breakdown-label">
+                          <span
+                            className={`breakdown-dot breakdown-dot-${variant}`}
+                            aria-hidden="true"
+                          />
+                          {entry.label}
+                        </span>
                         <span className="breakdown-count">
                           {entry.count} ({entry.percentage.toFixed(0)}%)
                         </span>
                       </div>
                       <div className="breakdown-track">
                         <div
-                          className={`breakdown-fill ${isNoTumor ? 'breakdown-fill-neutral' : ''}`}
+                          className={`breakdown-fill breakdown-fill-${variant}`}
                           style={{ width: `${entry.percentage}%` }}
                         />
                       </div>

@@ -1,4 +1,5 @@
 import type { ClassProbability } from '../types/prediction';
+import { getClassVariant } from '../utils/format';
 
 interface ProbabilityChartProps {
   probabilities: ClassProbability[];
@@ -18,6 +19,7 @@ export function ProbabilityChart({
       {probabilities.map((item) => {
         const isPredicted =
           item.label.toLowerCase() === predictedClass.toLowerCase();
+        const variant = getClassVariant(item.label);
         const clampedWidth = Math.max(0, Math.min(100, item.probability));
 
         return (
@@ -28,6 +30,10 @@ export function ProbabilityChart({
           >
             <div className="probability-row-header">
               <span className="probability-label">
+                <span
+                  className={`probability-class-dot probability-dot-${variant}`}
+                  aria-hidden="true"
+                />
                 {item.label}
                 {isPredicted && (
                   <span className="probability-badge">Predicted</span>
@@ -46,7 +52,7 @@ export function ProbabilityChart({
               aria-valuemax={100}
             >
               <div
-                className={`probability-fill ${isPredicted ? 'probability-fill-active' : ''}`}
+                className={`probability-fill probability-fill-${variant}`}
                 style={{ width: `${clampedWidth}%` }}
               />
             </div>
