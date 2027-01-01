@@ -365,9 +365,15 @@ public class PredictionService
 
             return output;
         }
-        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException ex)
         {
             TryKillProcess(process);
+            if (cancellationToken.IsCancellationRequested)
+            {
+                _logger.LogInformation("Python inference cancelled by client request.");
+                throw;
+            }
+
             _logger.LogError(ex, "Python inference timed out after {TimeoutSeconds} seconds.", InferenceTimeout.TotalSeconds);
             throw new PredictionProcessingException("Prediction timed out. Please try again.", ex);
         }
